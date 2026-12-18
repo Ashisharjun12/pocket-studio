@@ -1,0 +1,15 @@
+<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+<g fill="#304fd8" transform="translate(20 20)">
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(0) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(30) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(60) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(90) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(120) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(150) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(180) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(210) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(240) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(270) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(300) skewX(-12)"/>
+<rect x="-2" y="-19" width="4" height="16" rx="2" transform="rotate(330) skewX(-12)"/>
+</g></svg>

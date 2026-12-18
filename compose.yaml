@@ -1,0 +1,83 @@
+name: pocket-studio
+x-chat-variant: &chat-variant ${CHAT_VARIANT:-abliterated}
+services:
+  models:
+    build:
+      context: .
+      target: setup
+    environment:
+      CHAT_VARIANT: *chat-variant
+      OPENBLAS_NUM_THREADS: "2"
+    mem_limit: 1500m
+    cpus: 2
+    volumes:
+      - weights:/models
+  chat:
+    build:
+      context: .
+      target: chat
+    user: "10001:10001"
+    depends_on:
+      models:
+        condition: service_completed_successfully
+    environment:
+      CHAT_VARIANT: *chat-variant
+      LD_LIBRARY_PATH: /opt/llama
+    command:
+      - --host
+      - 0.0.0.0
+      - -c
+      - "4096"
+      - -t
+      - "4"
+      - -np
+      - "1"
+      - --port
+      - "8080"
+    volumes:
+      - weights:/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 2g
+    cpus: 4
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      target: app
+    depends_on:
+      chat:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    environment:
+      CHAT_VARIANT: *chat-variant
+      API_KEY: ${API_KEY:-}
+      STUDIO_PORT: ${PORT:-8000}
+      LD_LIBRARY_PATH: /opt/sd
+      CHAT_URL: http://chat:8080
+    volumes:
+      - weights:/models:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          from urllib.request import urlopen
+          for path in ("/health", "/"):
+              with urlopen("http://127.0.0.1:8000" + path, timeout=3) as response:
+                  if not response.read(1):
+                      raise RuntimeError("Empty response from " + path)
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    init: true
+    mem_limit: 5g
+    cpus: 4
+    restart: unless-stopped
+volumes:
+  weights:

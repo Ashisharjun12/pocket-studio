@@ -1,0 +1,7 @@
+*
+!app/
+!ui/
+!scripts/models.py
+!scripts/fuse.py
+!requirements.txt
+**/__pycache__/
