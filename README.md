@@ -11,15 +11,29 @@ Pocket Studio runs the models, web app, and API on your computer. You don’t ne
 ## Quick start
 
 1. Start Docker Desktop or Docker with Compose. Use Linux x86-64 containers.
-2. In the folder containing `compose.yaml`, run this command.
+2. Open a terminal in the project folder containing `compose.yaml` and run this command.
 
    ```sh
-   docker compose up
+   docker compose up -d
    ```
 
-3. When the terminal shows the UI link, open **[Pocket Studio on port 8000](http://127.0.0.1:8000/)**. Keep the terminal open while you use the app.
+3. Wait for the terminal to show **Pocket Studio UI**, then open **[http://127.0.0.1:8000/](http://127.0.0.1:8000/)** in your browser. Keep the terminal open while you use the app.
 
 Plan for **4 CPU cores, 8 GB of RAM, and 20 GB of free disk space**. The first run downloads about 7.4 GB of models and prepares them for use. This can take several minutes. Docker saves the models for next time.
+
+## Which URL do I open?
+
+Use **port 8000** on the computer running Docker. Both `127.0.0.1` and `localhost` refer to that computer. Either address works.
+
+| Open in your browser | Using 127.0.0.1 | Using localhost |
+| --- | --- | --- |
+| **Pocket Studio** for chat and images | <http://127.0.0.1:8000/> | <http://localhost:8000/> |
+| Interactive API docs | <http://127.0.0.1:8000/docs> | <http://localhost:8000/docs> |
+| Service status | <http://127.0.0.1:8000/health> | <http://localhost:8000/health> |
+
+**Why do the logs mention 8080?** Docker uses that port internally for the chat model. The default setup does not publish it to your browser.
+
+If you prefer `http://localhost:8080/`, set `PORT=8080` in a file named `.env` beside `compose.yaml` and run `docker compose up` again. Then open <http://127.0.0.1:8080/> or <http://localhost:8080/>. The API docs move to <http://localhost:8080/docs> too.
 
 ## Try it
 
@@ -39,11 +53,11 @@ Pocket Studio adds no separate content filter to chat, image generation, or phot
 
 ## API and help
 
-Open the [interactive API docs](http://127.0.0.1:8000/docs) and select **Try it out** to send a request. The UI and API share port 8000 and are only accessible from your computer by default.
+Open <http://127.0.0.1:8000/docs>, expand a route, and select **Try it out**. For your own app, send a `POST` request to the full URL below.
 
-- **Chat** uses `POST /v1/chat/completions`.
-- **Image generation** uses `POST /v1/images/generations`.
-- **Photo editing** uses `POST /v1/images/edits`.
+- **Chat** uses `http://127.0.0.1:8000/v1/chat/completions`.
+- **Image generation** uses `http://127.0.0.1:8000/v1/images/generations`.
+- **Photo editing** uses `http://127.0.0.1:8000/v1/images/edits`.
 
 Press **Ctrl+C** to stop. Run `docker compose up` to start again. If the app won’t open, check [service health](http://127.0.0.1:8000/health) or run `docker compose logs -f`.
 

@@ -150,4 +150,12 @@ async def ui():
     return RedirectResponse("/")
 
 
-app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "ui", html=True))
+class StudioFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        # Revalidate cached UI files when the Docker image changes.
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/", StudioFiles(directory=Path(__file__).resolve().parents[1] / "ui", html=True))

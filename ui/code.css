@@ -1,4 +1,4 @@
-/* Local dark theme for Highlight.js and inline snippets. */
+/* CodeMirror tokens, automatic highlighting fallback and inline snippets. */
 .reply { display:grid; grid-template-columns:minmax(0,1fr); gap:14px }
 .reply code { font:14px/1.65 Consolas,"SFMono-Regular","Liberation Mono",monospace }
 .reply div > code { color:#cbd9ff; background:#262c3b; border-radius:5px; padding:2px 5px }
@@ -17,13 +17,13 @@
 }
 .code-block pre:focus-visible { outline-offset:-3px }
 .code-block code { display:block; width:max-content; min-width:100% }
-.hljs-comment,.hljs-quote { color:#96a3ba; font-style:italic }
-.hljs-keyword,.hljs-selector-tag,.hljs-meta,.hljs-doctag { color:#d6a1ff }
-.hljs-string,.hljs-regexp,.hljs-addition,.hljs-template-tag { color:#a4dfaa }
-.hljs-number,.hljs-literal,.hljs-symbol,.hljs-variable,.hljs-template-variable { color:#ffb57f }
-.hljs-title,.hljs-section,.hljs-selector-id { color:#8ec4ff }
-.hljs-attr,.hljs-attribute,.hljs-type,.hljs-built_in,.hljs-selector-class { color:#72ded4 }
-.hljs-name,.hljs-deletion,.hljs-tag .hljs-name { color:#ff94ab }
-.hljs-params,.hljs-property { color:#f0d89a }
+.cm-comment,.cm-quote,.hljs-comment,.hljs-quote { color:#96a3ba; font-style:italic }
+.cm-keyword,.cm-meta,.hljs-keyword,.hljs-selector-tag,.hljs-meta,.hljs-doctag { color:#d6a1ff }
+.cm-string,.cm-string-2,.cm-positive,.hljs-string,.hljs-regexp,.hljs-addition,.hljs-template-tag { color:#a4dfaa }
+.cm-number,.cm-atom,.hljs-number,.hljs-literal,.hljs-symbol,.hljs-variable,.hljs-template-variable { color:#ffb57f }
+.cm-def,.cm-header,.hljs-title,.hljs-section,.hljs-selector-id { color:#8ec4ff }
+.cm-builtin,.cm-type,.cm-attribute,.cm-variable-3,.hljs-attr,.hljs-attribute,.hljs-type,.hljs-built_in,.hljs-selector-class { color:#72ded4 }
+.cm-tag,.cm-negative,.cm-operator,.hljs-name,.hljs-deletion,.hljs-tag .hljs-name { color:#ff94ab }
+.cm-property,.cm-variable-2,.hljs-params,.hljs-property { color:#f0d89a }
 .hljs-strong { font-weight:bold }
 .hljs-emphasis { font-style:italic }

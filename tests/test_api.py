@@ -19,6 +19,10 @@ class ApiTests(unittest.TestCase):
 
     def test_ui_and_docs(self):
         self.assertIn("Pocket Studio", self.client.get("/").text)
+        for path in ["/", "/app.js", "/reply.js", "/code.css", "/vendor/codemirror/runmode-5.65.20.min.js"]:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            self.assertEqual(response.headers["cache-control"], "no-cache")
         self.assertIn("/v1/chat/completions", self.client.get("/openapi.json").json()["paths"])
         for url in ["/v1/chat/completions", "/api/jobs", "/v1/images/edits", "/ui/index.html"]:
             self.assertEqual(self.client.get(url).status_code, 200)
