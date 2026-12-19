@@ -13,10 +13,11 @@ from fastapi.staticfiles import StaticFiles
 
 from . import engines
 from .chat_model import ACTIVE
+from .editing import to_png
 from .jobs import Studio
 from .profiles import DEFAULT_MODEL, PRESETS
 from .schemas import ChatRequest, ImageEdit, ImageRequest
-from .uploads import MAX_BYTES, MAX_MASK_BYTES, prepare_edit
+from .uploads import MAX_BYTES, MAX_MASK_BYTES, prepare_edit, prepare_pair
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -51,8 +52,11 @@ async def limit_uploads(request: Request, call_next):
         if not size.isdecimal() or len(size) > 12:
             return JSONResponse({"detail": "Content-Length required."}, status_code=411)
         limit = 65536
-        if request.url.path.rstrip("/").endswith("/edits"):
-            limit += MAX_BYTES + MAX_MASK_BYTES
+        path = request.url.path.rstrip("/")
+        if path in {"/api/images/combine", "/api/edits", "/v1/images/edits"}:
+            limit += 2 * MAX_BYTES
+        if path.endswith("/edits"):
+            limit += MAX_MASK_BYTES
             if studio.busy:
                 return JSONResponse({"detail": "The CPU is busy. Try again shortly."},
                                     status_code=429, headers={"Retry-After": "5"})
@@ -98,10 +102,18 @@ async def submit(request: ImageRequest):
     return studio.submit(request).info()
 
 
+@api.post("/api/images/combine", response_class=Response,
+          responses={200: {"content": {"image/png": {}}}})
+def combine_images(frame=Depends(prepare_pair)):
+    """Download the combined PNG without running the image model."""
+    return Response(to_png(frame), media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
 @api.post("/v1/images/edits")
 async def edit(request: ImageEdit = Depends(prepare_edit)):
     """Edit white areas of an optional matching PNG mask. Protect detected faces by default.
 
+    A second upload (image2) is combined with image before applying the mask.
     Without a mask, the full frame outside protected faces is editable. Size controls
     inference resolution. The returned PNG retains the original oriented dimensions.
     """

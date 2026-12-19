@@ -88,6 +88,23 @@ nav [aria-pressed=true],nav [aria-pressed=true]:hover:enabled { background:#3037
 #reference button { padding:7px 9px; font-size:13px; color:#c3cad9 }
 #reference button[aria-pressed=true] { color:#e8eeff; background:#304882 }
 #reference .bar { gap:3px }
+#reference #add-photo,#reference #seam { background:#222e49; color:#c5d5ff }
+#reference #seam { width:100%; margin-bottom:8px }
+#pair { margin:10px 0 16px; padding:12px; background:var(--surface); border-radius:12px }
+.pair-files { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto; align-items:center; gap:6px }
+.pair-files span { font-size:13px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.pair-files span::before { display:inline-block; color:var(--blue); margin-right:6px; font-weight:600 }
+#first-name::before { content:"1" }
+#second-name::before { content:"2" }
+#reference #swap { background:#2b3142 }
+.pair-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(122px,1fr)); gap:14px; margin:10px 0 }
+#pair label { display:grid; grid-template-columns:1fr auto; align-content:start; gap:5px; color:var(--muted); font-size:12px; margin:0 }
+#pair select { grid-column:1/-1; width:100%; color:var(--ink); font-size:14px }
+#pair input[type=range] { height:33px }
+#pair output,#save-pair { color:var(--blue) }
+.pair-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px }
+#save-pair { font-size:13px; padding:4px 0; font-weight:600 }
+#save-pair svg { width:16px; height:16px }
 #scope { background:var(--surface); border-radius:11px; padding:3px }
 #scope button { flex:1 }
 #tools small { display:block; margin:10px 0 }
@@ -98,6 +115,10 @@ nav [aria-pressed=true],nav [aria-pressed=true]:hover:enabled { background:#3037
 #brush-tools { border-block:1px solid var(--line); padding:8px 0 12px }
 #brush-tools .bar { margin-bottom:8px }
 @media(max-width:630px) {
+  #reference > .bar { flex-wrap:wrap }
+  #pair { padding:9px }
+  .pair-options { gap:8px; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)) }
+  #pair select { padding:7px 3px; font-size:13px }
   .workspace { grid-template-columns:1fr; gap:12px }
   #reference { padding:6px 10px 12px }
   #preview { max-height:38dvh }

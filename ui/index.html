@@ -12,10 +12,11 @@
   <link rel="stylesheet" href="code.css?v=2">
   <script defer src="landscape.js"></script>
   <script defer src="mask.js"></script>
+  <script defer src="photos.js"></script>
   <script defer src="vendor/highlight/highlight.min.js"></script>
   <script defer src="vendor/codemirror/runmode-5.65.20.min.js"></script>
   <script defer src="reply.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <header>
@@ -47,8 +48,47 @@
       <form id="composer">
         <div id="reference" hidden>
           <div class="bar">
-            <strong>Edit photo</strong>
-            <button type="button" id="remove" aria-label="Remove source image"><i data-icon="x"></i></button>
+            <strong id="edit-title">Edit photo</strong>
+            <div class="bar">
+              <input id="second-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              <button type="button" id="add-photo"><i data-icon="plus"></i><span>Add image</span></button>
+              <button type="button" id="remove" aria-label="Clear photos" title="Clear photos"><i data-icon="x"></i></button>
+            </div>
+          </div>
+          <div id="pair" hidden>
+            <div class="pair-files">
+              <span id="first-name"></span>
+              <button type="button" id="swap" title="Swap images">Swap</button>
+              <span id="second-name"></span>
+              <button type="button" id="remove-second" title="Remove second image" aria-label="Remove second image"><i data-icon="x"></i></button>
+            </div>
+            <div class="pair-options">
+              <label>Layout
+                <select id="layout">
+                  <option value="side_by_side">Side by side</option>
+                  <option value="overlay">Overlay</option>
+                  <option value="blend">Blend</option>
+                </select>
+              </label>
+              <label id="position-field" hidden>Position
+                <select id="position">
+                  <option value="50,50">Center</option>
+                  <option value="0,0">Top left</option><option value="50,0">Top</option><option value="100,0">Top right</option>
+                  <option value="0,50">Left</option><option value="100,50">Right</option>
+                  <option value="0,100">Bottom left</option><option value="50,100">Bottom</option><option value="100,100">Bottom right</option>
+                </select>
+              </label>
+              <label id="scale-field" hidden>Size <output id="scale-value">50%</output>
+                <input id="scale" type="range" min="10" max="100" value="50">
+              </label>
+              <label id="opacity-field" hidden>Opacity <output id="opacity-value">50%</output>
+                <input id="opacity" type="range" min="1" max="100" value="50">
+              </label>
+            </div>
+            <div class="pair-actions">
+              <small id="pair-note" role="status"></small>
+              <a id="save-pair" download="combined.png" hidden><i data-icon="download"></i>Save PNG</a>
+            </div>
           </div>
           <div class="workspace">
             <div id="surface">
@@ -61,6 +101,7 @@
                 <button type="button" id="whole" aria-pressed="false">Whole photo</button>
               </div>
               <small id="guide">Brush over what should change. Only the blue area can change.</small>
+              <button type="button" id="seam" hidden>Select center seam</button>
               <div id="brush-tools">
                 <div class="bar">
                   <button type="button" id="draw" aria-pressed="true">Brush</button>
@@ -78,8 +119,8 @@
         </div>
         <textarea rows="2" id="prompt" aria-label="Prompt" placeholder="Ask anything…" maxlength="6000" required></textarea>
         <div class="bar">
-          <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-          <button type="button" id="upload" hidden title="Upload a PNG, JPEG or WebP to edit" aria-label="Upload image"><i data-icon="upload"></i><span>Upload image</span></button>
+          <input id="file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          <button type="button" id="upload" hidden title="Upload one or two images to edit"><i data-icon="upload"></i><span>Upload images</span></button>
           <button type="button" id="model" title="Model settings"><i data-icon="cube"></i><span>Local chat</span><i data-icon="down"></i></button>
           <button type="button" id="size" hidden></button>
           <button type="submit" id="send" aria-label="Send"><i data-icon="arrow"></i></button>

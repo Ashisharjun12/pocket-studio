@@ -2,7 +2,7 @@
 
 [Back to Pocket Studio](../README.md)
 
-Run the commands in this guide from the project folder containing `compose.yaml`. Start Docker and run `docker compose up` to launch the app.
+Run the commands in this guide from the project folder containing `compose.yaml`. Start Docker and run `docker compose up -d` to launch the app in the background.
 
 | Open in your browser | Purpose |
 | --- | --- |
@@ -27,6 +27,7 @@ Compose starts `models` first, then waits for `chat` to be healthy before starti
 | --- | --- |
 | Stop a foreground run | Press Ctrl+C in the terminal |
 | Start in the background | `docker compose up -d` |
+| Stop the background services | `docker compose stop` |
 | Check all services, including setup | `docker compose ps -a` |
 | Follow startup logs | `docker compose logs -f` |
 | Rebuild after changing backend, UI or setup code | `docker compose up --build` |
@@ -96,7 +97,7 @@ The API retains up to 12 jobs for up to 15 minutes after completion. Restarting 
 
 ## Edit an image
 
-In **Images**, click **Upload image**, select a PNG, JPEG or WebP, and paint over the area to change. Use **Erase** to correct the selection. Describe what should appear inside it. For example, paint a wall and enter “dark blue wall with soft warm lights”. Start with four steps and 55% strength. Lower strength keeps more detail. For another pass choose **Edit image** under a result.
+In **Images**, click **Upload images**, select a PNG, JPEG or WebP, and paint over the area to change. Use **Erase** to correct the selection. Describe what should appear inside it. For example, paint a wall and enter “dark blue wall with soft warm lights”. Start with four steps and 55% strength. Lower strength keeps more detail. For another pass choose **Edit image** under a result.
 
 **Paint area** is the default in the browser. The editor masks the generation pass and composites the result into the original photo. The transition softens inside the selection. All unpainted RGB pixels remain unchanged. **Whole photo** makes the entire frame eligible for edits and starts at 40% strength. The editor preserves the oriented dimensions. Working size controls inference resolution.
 
@@ -114,6 +115,28 @@ curl http://127.0.0.1:8000/v1/images/edits \
   -F "mask=@mask.png" -F "protect_faces=true" \
   -F "strength=0.55" -F "size=384x384" -F "steps=4" -o edit.json
 ```
+
+## Combine two images
+
+Choose two photos in **Upload images**, or load one and click **Add image**. Each file can be up to 8 MiB and 16 megapixels. The first photo sets the output dimensions. **Swap** reverses the order. Set the layout before painting because changing the composition resets the selection.
+
+| Layout | API value | How it works |
+| --- | --- | --- |
+| Side by side | `side_by_side` | Center-crops each photo into half the canvas. **Select center seam** marks the middle 16% for editing. |
+| Overlay | `overlay` | Fits the second image into a box scaled to 50% by default. You can adjust the position, size and opacity. Transparent areas reveal the first photo. |
+| Blend | `blend` | Fills the canvas with a center crop of the second photo at 50% opacity by default. |
+
+**Save PNG** downloads the combined image directly. To edit it, describe the final scene and send the prompt. The model receives the combined preview as a single photo. Face detection applies to the composed image. A painted mask preserves unpainted pixels of that preview.
+
+Send both files as multipart fields `image` and `image2`. Use `POST /api/images/combine` to return a PNG without inference. Add a `prompt` and use `POST /v1/images/edits` for a synchronous edit or `POST /api/edits` for a background job. The optional PNG mask must match the first photo's oriented dimensions. Without a mask the entire combined image is editable outside protected faces.
+
+```sh
+curl http://127.0.0.1:8000/api/images/combine \
+  -F "image=@lake.jpg" -F "image2=@boat.png" -F "layout=overlay" \
+  -F "scale=40" -F "x=50" -F "y=85" -o combined.png
+```
+
+For an overlay, `scale` ranges from 10 to 100 percent. Position values `x` and `y` range from 0 to 100 percent of the remaining space, with 50 centered. Overlay and blend accept `opacity` from 1 to 100 percent.
 
 ## Connection help
 

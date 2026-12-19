@@ -48,6 +48,15 @@ const selection = (() => {
   };
   get("whole").onclick = () => scope(true);
   get("area").onclick = () => scope(false);
+  get("seam").onclick = () => {
+    if (!ready) return;
+    scope(false);
+    tool(false);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#479fff";
+    ctx.fillRect(canvas.width * 0.42, 0, canvas.width * 0.16, canvas.height);
+  };
   get("draw").onclick = () => tool(false);
   get("erase").onclick = () => tool(true);
   get("reset-mask").onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -98,5 +107,5 @@ const selection = (() => {
     if (!file) throw Error("Could not create the selection. Try a smaller photo.");
     form.append("mask", file, "mask.png");
   }
-  return { reset, append };
+  return { reset, append, scope };
 })();

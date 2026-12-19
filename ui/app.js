@@ -83,28 +83,15 @@ async function loadPresets() {
   config.steps = String(presets[data.default].steps);
   updateLayout();
 }
-let source = null;
+const photos = createPhotoEditor();
 let connected = false;
 
-function setSource(file) {
-  selection.reset();
-  if (source) URL.revokeObjectURL($("#preview").src);
-  source = file;
-  $("#file").value = "";
-  $("#reference").hidden = !file || mode !== "image";
-  $("#upload span").textContent = file ? "Replace image" : "Upload image";
-  if (file) {
-    $("#preview").src = URL.createObjectURL(file);
-    input.placeholder = "Describe your changes and the final scene…";
-  } else {
-    $("#preview").removeAttribute("src");
-    input.placeholder = "Describe the image you want to create…";
-  }
-  $("#error").hidden = true;
-  updateLayout();
-}
 function updateLayout() {
-  const editing = mode === "image" && !!source;
+  const editing = mode === "image" && photos.active;
+  if (mode === "image") {
+    input.placeholder = photos.paired ? "Describe the final scene using both images…" :
+      editing ? "Describe your changes and the final scene…" : "Describe the image you want to create…";
+  }
   const name = mode === "image" ? presets[config.preset]?.name || "Loading presets…" : $("#chat-options legend").textContent;
   $("#model span").textContent = name;
   $("#title").textContent = name;
@@ -115,21 +102,7 @@ function updateLayout() {
   $("#size").textContent = editing ? "Original" : config.resolution.replace("x"," × ");
   $("#size").title = editing ? "Output retains the source dimensions. Adjust working size in settings." : "Image size";
 }
-$("#upload").onclick = () => $("#file").click();
-$("#remove").onclick = () => setSource(null);
 $("#strength").oninput = event => $("#amount").value = event.target.value + "%";
-$("#file").onchange = () => {
-  const file = $("#file").files[0];
-  if (!file) return;
-  if (file.size > 8 * 1024 * 1024 || !["image/png","image/jpeg","image/webp"].includes(file.type)) {
-    $("#error").textContent = "Choose a PNG, JPEG or WebP up to 8 MiB.";
-    $("#error").hidden = false;
-    $("#file").value = "";
-    return;
-  }
-  setSource(file);
-  input.focus();
-};
 
 function readConfig() {
   return Object.fromEntries([...$("#options").querySelectorAll("input,select")].map(el => [el.id, el.value]));
@@ -168,8 +141,6 @@ function change(next) {
   $("#clear span").textContent = image ? "Clear images" : "New chat";
   $("#size").hidden = !image;
   $("#upload").hidden = !image;
-  $("#reference").hidden = !image || !source;
-  if (image && source) input.placeholder = "Describe your changes and the final scene…";
   $("#size").textContent = config.resolution.replace("x"," × ");
   $("#suggestions").replaceChildren();
   for (const [name,label,text] of examples[mode]) {
@@ -184,7 +155,7 @@ function change(next) {
 $("#chat").onclick = () => change("chat");
 $("#image").onclick = () => change("image");
 $("#clear").onclick = () => {
-  if (mode === "image") setSource(null);
+  if (mode === "image") photos.set(null);
   for (const item of histories[mode]) if (item.url) URL.revokeObjectURL(item.url);
   histories[mode] = [];
   input.value = "";
@@ -214,7 +185,7 @@ function render() {
       edit.append(icon("pen"), "Edit image");
       edit.onclick = async () => {
         const blob = await fetch(item.url).then(r => r.blob());
-        setSource(new File([blob],"source.png",{type:"image/png"}));
+        photos.set(new File([blob],"source.png",{type:"image/png"}));
         input.focus();
         input.scrollIntoView({block:"center"});
       };
@@ -255,12 +226,12 @@ function render() {
   if (active) window.scrollTo(0, document.body.scrollHeight);
 }
 
-async function request(path, method="GET", data) {
+async function request(path, method="GET", data, signal) {
   const headers = {};
   if (config.key) headers.Authorization = "Bearer " + config.key;
   const multipart = data instanceof FormData;
   if (data && !multipart) headers["Content-Type"] = "application/json";
-  const res = await fetch(path, {method, headers, body:multipart ? data : JSON.stringify(data)});
+  const res = await fetch(path, {method, headers, signal, body:multipart ? data : JSON.stringify(data)});
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
     const detail = error.detail;
@@ -275,12 +246,12 @@ async function generate(prompt) {
   const options = {model:config.preset, prompt, size:config.resolution, steps:+config.steps};
   if (config.seed) options.seed = +config.seed;
   let job;
-  if (source) {
+  if (photos.active) {
     const form = new FormData();
     options.steps = Math.max(2, options.steps);
     for (const [key,value] of Object.entries(options)) form.append(key,value);
     form.append("strength", +$("#strength").value / 100);
-    form.append("image", source);
+    photos.append(form);
     await selection.append(form);
     job = await request("/api/edits", "POST", form);
   } else job = await request("/api/jobs", "POST", options);
@@ -315,6 +286,11 @@ $("#composer").onsubmit = async event => {
   }
   const content = input.value.trim();
   if (!content) return;
+  if (mode === "image" && !photos.ready) {
+    $("#error").textContent = "Wait for the combined preview or replace the second image.";
+    $("#error").hidden = false;
+    return;
+  }
   if (!connected) {
     await health();
     if (!connected || busy) return;
@@ -341,7 +317,7 @@ $("#composer").onsubmit = async event => {
       const result = await generate(content);
       if (!result) throw Error("Generation cancelled.");
       records.push(result);
-      setSource(null);
+      photos.set(null);
     }
   } catch (error) {
     records.pop();
